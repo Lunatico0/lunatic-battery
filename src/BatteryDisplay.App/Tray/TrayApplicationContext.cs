@@ -40,6 +40,7 @@ public sealed class TrayApplicationContext : ApplicationContext
     // Every NotifyIcon the coordinator created, in tray order; disposed ones are dropped when the list is read.
     private readonly List<NotifyIconTray> _trayIcons = [];
     private readonly LowBatteryWatch _lowBattery;
+    private readonly ChargedWatch _charged;
     private readonly Timer _pollTimer;
     private readonly Timer _promoteRetryTimer;
     private readonly Debouncer _hotPlug;
@@ -87,7 +88,9 @@ public sealed class TrayApplicationContext : ApplicationContext
         _icons = new TrayIconCoordinator(_monitor, settings, _taskbarTheme,
             CreateTrayIcon, PromoteNewIcons);
         // Subscribed after the coordinator, so a notice finds the icons of the same device list already applied.
-        _lowBattery = new LowBatteryWatch(_monitor, settings, new TrayIconNotifier(LiveTrayIcons));
+        var notifier = new TrayIconNotifier(LiveTrayIcons);
+        _lowBattery = new LowBatteryWatch(_monitor, settings, notifier);
+        _charged = new ChargedWatch(_monitor, settings, notifier);
 
         _hotPlug = new Debouncer(HotPlugSettleDelay, RefreshNow, ScheduleOnUiThread);
         _deviceChanges = new DeviceChangeWindow(_hotPlug.Signal);
@@ -251,6 +254,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         _deviceChanges.Dispose();
         _hotPlug.Dispose();
         _lowBattery.Dispose();
+        _charged.Dispose();
         _icons.Dispose();
         _taskbarTheme.Dispose();
         _monitor.Dispose();

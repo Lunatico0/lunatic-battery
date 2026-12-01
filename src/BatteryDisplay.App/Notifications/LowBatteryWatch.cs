@@ -4,20 +4,6 @@ using BatteryDisplay.Core;
 
 namespace BatteryDisplay.App.Notifications;
 
-/// <summary>One low battery notice: "Batería baja", "Razer Cobra: 12%".</summary>
-public sealed record LowBatteryAlert(string DeviceId, string DisplayName, int Percent)
-{
-    public const string Title = "Batería baja";
-
-    public string Text => $"{DisplayName}: {Percent}%";
-}
-
-/// <summary>Shows a notice. False when it could not be shown (no tray icon is visible), so the device stays armed.</summary>
-public interface ILowBatteryNotifier
-{
-    bool Notify(LowBatteryAlert alert);
-}
-
 /// <summary>
 /// One low battery notice per discharge. Every device starts armed; a reading at or below its own low threshold
 /// (shown, known level, not charging) notifies once and disarms it, the first reading after start included.
@@ -32,11 +18,11 @@ public sealed class LowBatteryWatch : IDisposable
 
     private readonly IDeviceSnapshots _devices;
     private readonly ISettingsStore _settings;
-    private readonly ILowBatteryNotifier _notifier;
+    private readonly IBatteryNotifier _notifier;
     private readonly HashSet<string> _disarmed = new(StringComparer.Ordinal);
     private bool _disposed;
 
-    public LowBatteryWatch(IDeviceSnapshots devices, ISettingsStore settings, ILowBatteryNotifier notifier)
+    public LowBatteryWatch(IDeviceSnapshots devices, ISettingsStore settings, IBatteryNotifier notifier)
     {
         _devices = devices;
         _settings = settings;
@@ -64,7 +50,7 @@ public sealed class LowBatteryWatch : IDisposable
 
             if (!settings.NotifyLowBattery || options.Hidden || percent > options.LowBatteryThreshold || _disarmed.Contains(device.Id))
                 continue;
-            if (_notifier.Notify(new LowBatteryAlert(device.Id, device.DisplayName, percent)))
+            if (_notifier.Notify(new BatteryAlert(device.Id, device.DisplayName, percent, BatteryAlertKind.Low)))
                 _disarmed.Add(device.Id);
         }
     }

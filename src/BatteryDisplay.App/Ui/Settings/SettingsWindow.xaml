@@ -359,6 +359,27 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="Avisar al llegar a" />
+                                        <TextBlock Style="{StaticResource CardHint}" Text="Con 100% espera la carga completa" />
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1"
+                                              MinWidth="96"
+                                              VerticalAlignment="Center"
+                                              IsEnabled="{Binding NotifyWhenCharged}"
+                                              ItemsSource="{Binding ChargedThresholdOptions}"
+                                              SelectedItem="{Binding ChargedThreshold}"
+                                              ItemStringFormat="{}{0}%"
+                                              AutomationProperties.Name="Avisar al llegar a" />
+                                </Grid>
+                            </Border>
+
+                            <Border Style="{StaticResource Lunatic.Card}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,16,0">
                                         <TextBlock Style="{StaticResource CardTitle}" Text="Nombre visible" />
                                         <TextBlock Style="{StaticResource CardHint}" Text="Cómo aparece en el tooltip y el panel" />
                                     </StackPanel>

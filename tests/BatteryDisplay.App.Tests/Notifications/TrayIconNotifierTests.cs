@@ -18,9 +18,20 @@ internal sealed class FakeNoticeIcon(string key, bool isShown = true) : INoticeI
 
 public class TrayIconNotifierTests
 {
-    private static readonly LowBatteryAlert Alert = new("mouse", "Razer Cobra", 12);
+    private static readonly BatteryAlert Alert = new("mouse", "Razer Cobra", 12, BatteryAlertKind.Low);
 
     private static bool Notify(params FakeNoticeIcon[] icons) => new TrayIconNotifier(() => icons).Notify(Alert);
+
+    [Fact]
+    public void ChargedAlert_ShowsCargaCompleta_AsInfo()
+    {
+        var mouse = new FakeNoticeIcon("mouse");
+
+        Assert.True(new TrayIconNotifier(() => [mouse]).Notify(new BatteryAlert("mouse", "Razer Cobra", 100, BatteryAlertKind.Charged)));
+
+        Assert.Equal([("Carga completa", "Razer Cobra: 100%")], mouse.Notices);
+        Assert.Equal([NoticeKind.Info], mouse.Kinds);
+    }
 
     [Fact]
     public void ShowsTheNotice_OnTheDevicesOwnIcon()
@@ -30,7 +41,7 @@ public class TrayIconNotifierTests
 
         Assert.True(Notify(combined, mouse));
 
-        Assert.Equal([(LowBatteryAlert.Title, "Razer Cobra: 12%")], mouse.Notices);
+        Assert.Equal([("Batería baja", "Razer Cobra: 12%")], mouse.Notices);
         Assert.Equal([NoticeKind.Warning], mouse.Kinds);
         Assert.Empty(combined.Notices);
     }

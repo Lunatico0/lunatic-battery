@@ -165,6 +165,7 @@ public sealed class SettingsStore : ISettingsStore
         public int? LowBatteryThreshold { get; set; }
         public bool? NotifyWhenCharged { get; set; }
         public bool? Hidden { get; set; }
+        public int? ChargedThreshold { get; set; }
 
         public static DeviceDocument From(DeviceSettings s) => new()
         {
@@ -173,6 +174,7 @@ public sealed class SettingsStore : ISettingsStore
             LowBatteryThreshold = s.LowBatteryThreshold,
             NotifyWhenCharged = s.NotifyWhenCharged,
             Hidden = s.Hidden,
+            ChargedThreshold = s.ChargedThreshold,
         };
 
         public DeviceSettings ToSettings() => new(
@@ -180,6 +182,7 @@ public sealed class SettingsStore : ISettingsStore
             Pinned ?? false,
             LowBatteryThreshold ?? DeviceSettings.DefaultLowBatteryThreshold,
             NotifyWhenCharged ?? false,
-            Hidden ?? false);
+            Hidden ?? false,
+            ChargedThreshold ?? DeviceSettings.DefaultChargedThreshold);
     }
 }

@@ -8,12 +8,12 @@ using static BatteryDisplay.App.Tests.Ui.Snapshots;
 namespace BatteryDisplay.App.Tests.Notifications;
 
 /// <summary>Records every alert; <see cref="CanShow"/> false plays a tray with no visible icon.</summary>
-internal sealed class FakeLowBatteryNotifier : ILowBatteryNotifier
+internal sealed class FakeBatteryNotifier : IBatteryNotifier
 {
     public bool CanShow { get; set; } = true;
-    public List<LowBatteryAlert> Shown { get; } = [];
+    public List<BatteryAlert> Shown { get; } = [];
 
-    public bool Notify(LowBatteryAlert alert)
+    public bool Notify(BatteryAlert alert)
     {
         if (!CanShow)
             return false;
@@ -28,7 +28,7 @@ public sealed class LowBatteryWatchTests : IDisposable
 
     private readonly FakeDeviceSnapshots _devices = new();
     private readonly FakeSettingsStore _settings = new();
-    private readonly FakeLowBatteryNotifier _notifier = new();
+    private readonly FakeBatteryNotifier _notifier = new();
     private readonly LowBatteryWatch _watch;
 
     public LowBatteryWatchTests() => _watch = new LowBatteryWatch(_devices, _settings, _notifier);
@@ -72,7 +72,8 @@ public sealed class LowBatteryWatchTests : IDisposable
         _devices.Publish(Device("mouse", 12, name: "Razer Cobra"));
 
         var alert = Assert.Single(_notifier.Shown);
-        Assert.Equal("Batería baja", LowBatteryAlert.Title);
+        Assert.Equal(BatteryAlertKind.Low, alert.Kind);
+        Assert.Equal("Batería baja", alert.Title);
         Assert.Equal("Razer Cobra: 12%", alert.Text);
     }
 

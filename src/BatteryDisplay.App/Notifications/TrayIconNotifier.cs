@@ -1,6 +1,6 @@
 namespace BatteryDisplay.App.Notifications;
 
-/// <summary>The icon a notice carries: a warning (low battery) or plain information (an update check).</summary>
+/// <summary>The icon a notice carries: a warning (low battery) or plain information (charged, an update check).</summary>
 public enum NoticeKind { Warning, Info }
 
 /// <summary>A tray icon that can carry a notice. Key is a device Id or the combined icon's key.</summary>
@@ -15,15 +15,15 @@ public interface INoticeIcon
 /// Shows the notice on the device's own tray icon when it has a visible one in the current mode, otherwise on the
 /// first visible icon. With no visible icon there is nowhere to show it, and it reports false.
 /// </summary>
-public sealed class TrayIconNotifier(Func<IReadOnlyList<INoticeIcon>> icons) : ILowBatteryNotifier
+public sealed class TrayIconNotifier(Func<IReadOnlyList<INoticeIcon>> icons) : IBatteryNotifier
 {
-    public bool Notify(LowBatteryAlert alert)
+    public bool Notify(BatteryAlert alert)
     {
         var shown = icons().Where(i => i.IsShown).ToArray();
         var icon = shown.FirstOrDefault(i => i.Key == alert.DeviceId) ?? shown.FirstOrDefault();
         if (icon is null)
             return false;
-        icon.ShowNotice(LowBatteryAlert.Title, alert.Text, NoticeKind.Warning);
+        icon.ShowNotice(alert.Title, alert.Text, alert.NoticeKind);
         return true;
     }
 }

@@ -238,6 +238,15 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         set => UpdateSelected(s => s with { NotifyWhenCharged = value });
     }
 
+    public IReadOnlyList<int> ChargedThresholdOptions { get; } = [80, 85, 90, 95, 100];
+
+    /// <summary>The level a charging device notifies at; 100 waits for the full charge.</summary>
+    public int ChargedThreshold
+    {
+        get => SelectedOptions.ChargedThreshold;
+        set => UpdateSelected(s => s with { ChargedThreshold = value });
+    }
+
     /// <summary>The user's name for the device, empty when it uses the provider name. Blank text clears it.</summary>
     public string DisplayName
     {
@@ -387,6 +396,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(Pinned));
         OnPropertyChanged(nameof(LowBatteryThreshold));
         OnPropertyChanged(nameof(NotifyWhenCharged));
+        OnPropertyChanged(nameof(ChargedThreshold));
         OnPropertyChanged(nameof(DisplayName));
     }
 

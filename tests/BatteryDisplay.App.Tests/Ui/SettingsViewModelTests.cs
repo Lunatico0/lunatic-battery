@@ -224,6 +224,25 @@ public class SettingsViewModelTests
     }
 
     [Fact]
+    public void ChargedThreshold_Saves_AndReadsTheSelectedDevicesValue()
+    {
+        _settings.Save(_settings.Current.WithDevice("nova", DeviceSettings.Default with { ChargedThreshold = 85 }));
+        using var vm = Create();
+        var changes = new PropertyChanges(vm);
+
+        Assert.Equal(100, vm.ChargedThreshold);
+        vm.ChargedThreshold = 95;
+
+        Assert.Equal(95, Saved("cobra").ChargedThreshold);
+        Assert.Equal([80, 85, 90, 95, 100], vm.ChargedThresholdOptions);
+        Assert.Contains(nameof(SettingsViewModel.ChargedThreshold), changes.Names);
+
+        vm.SelectedDevice = vm.Devices[1];
+
+        Assert.Equal(85, vm.ChargedThreshold);
+    }
+
+    [Fact]
     public void NotifyWhenCharged_Saves()
     {
         using var vm = Create();

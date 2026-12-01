@@ -152,6 +152,26 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void ChargedThreshold_RoundTrips()
+    {
+        var store = Open();
+
+        Assert.True(store.Save(store.Current.WithDevice("a", DeviceSettings.Default with { ChargedThreshold = 90 })));
+
+        Assert.Equal(90, Open().Current.For("a").ChargedThreshold);
+        Assert.Contains("\"chargedThreshold\": 90", File.ReadAllText(SettingsPath));
+    }
+
+    [Fact]
+    public void FileWrittenBeforeChargedThresholdExisted_Loads100()
+    {
+        WriteFile("""{ "devices": { "a": { "pinned": true, "notifyWhenCharged": true } } }""");
+
+        Assert.Equal(100, Open().Current.For("a").ChargedThreshold);
+        Assert.Equal(DeviceSettings.DefaultChargedThreshold, 100);
+    }
+
+    [Fact]
     public void Appearance_RoundTrips_AsItsName()
     {
         var store = Open();

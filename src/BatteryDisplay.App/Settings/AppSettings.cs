@@ -4,7 +4,8 @@ namespace BatteryDisplay.App.Settings;
 
 /// <summary>
 /// What the user chose for one device, keyed by provider Id. DisplayName null means the provider Name.
-/// Pinned only matters in <see cref="TrayIconMode.LowestWithPinned"/>; the threshold and the charged notice feed notifications.
+/// Pinned only matters in <see cref="TrayIconMode.LowestWithPinned"/>; the low threshold, the charged notice and the
+/// charged threshold feed notifications. ChargedThreshold is the level a charging device notifies at; 100 waits for Full.
 /// A Hidden device gets no tray icon, does not count for the combined icon and is left out of the flyout; only the
 /// settings window still lists it, so it can be shown again.
 /// </summary>
@@ -13,9 +14,11 @@ public sealed record DeviceSettings(
     bool Pinned = false,
     int LowBatteryThreshold = DeviceSettings.DefaultLowBatteryThreshold,
     bool NotifyWhenCharged = false,
-    bool Hidden = false)
+    bool Hidden = false,
+    int ChargedThreshold = DeviceSettings.DefaultChargedThreshold)
 {
     public const int DefaultLowBatteryThreshold = 15;
+    public const int DefaultChargedThreshold = 100;
 
     public static readonly DeviceSettings Default = new();
 }
