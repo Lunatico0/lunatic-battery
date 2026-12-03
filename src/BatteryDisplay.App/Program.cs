@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using BatteryDisplay.App.DeckPipe;
 using BatteryDisplay.App.Discovery;
 using BatteryDisplay.App.Logging;
 using BatteryDisplay.App.Settings;
@@ -20,8 +21,16 @@ static class Program
     private const string SingleInstanceMutex = @"Local\BatteryDisplay.SingleInstance";
 
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
+        // A test client for the deck pipe, not the tray: it runs while the tray is open, so it comes before the log,
+        // the Velopack hooks and the single instance check.
+        if (args.Any(arg => string.Equals(arg, DeckPipeDump.Argument, StringComparison.OrdinalIgnoreCase)))
+        {
+            Environment.ExitCode = DumpPipeConsole.Run();
+            return;
+        }
+
         // The local diagnostic log (never sent anywhere), and every unhandled error goes to it: in a Release build
         // nothing else would show why the app misbehaves on another PC. Before any control exists, as WinForms requires.
         AppLog.Install(new AppLog(AppLog.DefaultDirectory));
@@ -57,6 +66,8 @@ static class Program
         using var context = new TrayApplicationContext(new DeviceDiscovery(sources), settings, updates);
         // The flyout and the settings window (WPF), on this same thread and message loop.
         using var ui = new UiHost(context);
+        // LunaticDeck reads the devices from this pipe. Disposed first on exit, so its clients see the pipe close.
+        using var deckPipe = new DeckPipeServer(DeckPipeServer.PipeName, context.Devices, context.Settings);
         AppLog.Write("startup", "Tray ready, message loop starting");
         Application.Run(context);
         AppLog.Write("startup", "Exiting");
