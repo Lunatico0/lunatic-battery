@@ -70,22 +70,31 @@ public sealed class DeckPipeServer : IDisposable
         }
     }
 
-    // One instance waits for the next client while the connected ones are served on their own.
+    // One instance waits for the next client while the connected ones are served on their own. The first one must
+    // create the name: if another process made it first (pipe squatting), clients would reach that process instead.
     private async Task AcceptLoopAsync(CancellationToken ct)
     {
+        var first = true;
         while (!ct.IsCancellationRequested)
         {
             NamedPipeServerStream pipe;
             try
             {
+                var options = first ? PipeOptions.Asynchronous | PipeOptions.FirstPipeInstance : PipeOptions.Asynchronous;
                 pipe = NamedPipeServerStreamAcl.Create(_pipeName, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances,
-                    PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, _security);
+                    PipeTransmissionMode.Byte, options, 0, 0, _security);
+            }
+            catch (UnauthorizedAccessException ex) when (first)
+            {
+                _log($"The pipe {_pipeName} already exists and belongs to another process; not serving it, the deck will not see the devices: {ex.Message}");
+                return;
             }
             catch (Exception ex)
             {
                 _log($"Could not open the pipe {_pipeName}; the deck will not see the devices: {ex.GetType().Name}: {ex.Message}");
                 return;
             }
+            first = false;
 
             try
             {

@@ -153,6 +153,29 @@ public class DeckPipeServerTests
         Assert.True(security.AreAccessRulesProtected);
     }
 
+    // Another process that creates the name first (pipe squatting) keeps it alone: the server never adds its
+    // instances next to it, says so in the log, and the app goes on without the pipe.
+    [Fact]
+    public async Task ANameTakenFirstByAnotherServer_IsNotShared_ItLogs_AndTheAppGoesOn()
+    {
+        await using var squatter = new NamedPipeServerStream(_name, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances,
+            PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+        var log = Channel.CreateUnbounded<string>();
+
+        using var server = new DeckPipeServer(_name, _devices, _settings, line => log.Writer.TryWrite(line));
+
+        var line = await log.Reader.ReadAsync().AsTask().WaitAsync(Wait);
+        Assert.Contains(_name, line);
+        Assert.Contains("already exists", line);
+        _devices.Publish(Snapshots.Device("mouse", 40));
+
+        // Only the squatter's one instance is there: the first client takes it and a second finds nothing.
+        using var first = new NamedPipeClientStream(".", _name, PipeDirection.InOut, PipeOptions.Asynchronous);
+        await first.ConnectAsync(5000);
+        using var second = new NamedPipeClientStream(".", _name, PipeDirection.InOut, PipeOptions.Asynchronous);
+        await Assert.ThrowsAsync<TimeoutException>(() => second.ConnectAsync(300));
+    }
+
     [Fact]
     public void SecurityFor_GrantsOnlyThatUser()
     {
