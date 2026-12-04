@@ -144,8 +144,10 @@ public class DeckPipeServerTests
 
         var security = client.Pipe.GetAccessControl();
 
-        var user = WindowsIdentity.GetCurrent().User!;
-        Assert.Equal(user, security.GetOwner(typeof(SecurityIdentifier)));
+        using var identity = WindowsIdentity.GetCurrent();
+        var user = identity.User!;
+        // The owner is the token's default owner: the user, or Administrators when elevated (as on CI).
+        Assert.Equal(identity.Owner, security.GetOwner(typeof(SecurityIdentifier)));
         var rules = security.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<PipeAccessRule>().ToArray();
         var rule = Assert.Single(rules);
         Assert.Equal(user, rule.IdentityReference);
