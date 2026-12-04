@@ -33,8 +33,10 @@ public sealed class DeckPipeServer : IDisposable
         _devices = devices;
         _settings = settings;
         _log = log ?? AppLog.For("deck-pipe");
-        _security = SecurityFor(WindowsIdentity.GetCurrent().User
-            ?? throw new InvalidOperationException("The current Windows user has no SID."));
+        using var identity = WindowsIdentity.GetCurrent();
+        _security = SecurityFor(
+            identity.User ?? throw new InvalidOperationException("The current Windows user has no SID."),
+            identity.Owner ?? throw new InvalidOperationException("The current Windows token has no default owner."));
         _broadcaster = new DeckBroadcaster(log: _log);
 
         _broadcaster.Publish(DeckSnapshot.Serialize(_devices.Devices, _settings.Current));
@@ -43,12 +45,13 @@ public sealed class DeckPipeServer : IDisposable
         _accepting = Task.Run(() => AcceptLoopAsync(_stop.Token));
     }
 
-    /// <summary>Only <paramref name="user"/>: owner and single allowed rule, nothing inherited, so no other account (not even an administrator) can open the pipe.</summary>
-    public static PipeSecurity SecurityFor(SecurityIdentifier user)
+    /// <summary>Only <paramref name="user"/> may open the pipe: single allowed rule, nothing inherited, so no other account (not even an administrator) can open it.
+    /// The owner is the token's default <paramref name="owner"/> (the user, or Administrators when elevated), because a CurrentUserOnly client compares the pipe owner with its own default owner.</summary>
+    public static PipeSecurity SecurityFor(SecurityIdentifier user, SecurityIdentifier owner)
     {
         var security = new PipeSecurity();
         security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-        security.SetOwner(user);
+        security.SetOwner(owner);
         security.AddAccessRule(new PipeAccessRule(user, PipeAccessRights.FullControl, AccessControlType.Allow));
         return security;
     }

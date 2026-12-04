@@ -181,9 +181,13 @@ public class DeckPipeServerTests
     {
         var user = WindowsIdentity.GetCurrent().User!;
 
-        var security = DeckPipeServer.SecurityFor(user);
+        var owner = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
 
-        Assert.Equal(user, security.GetOwner(typeof(SecurityIdentifier)));
+        var security = DeckPipeServer.SecurityFor(user, owner);
+
+        // An elevated token's default owner is Administrators, and a CurrentUserOnly client checks the pipe
+        // owner against that default owner, not against the user.
+        Assert.Equal(owner, security.GetOwner(typeof(SecurityIdentifier)));
         var rule = Assert.Single(security.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<PipeAccessRule>());
         Assert.Equal(user, rule.IdentityReference);
         Assert.Equal(AccessControlType.Allow, rule.AccessControlType);
