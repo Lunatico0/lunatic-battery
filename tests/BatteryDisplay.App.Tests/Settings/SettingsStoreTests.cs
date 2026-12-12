@@ -88,13 +88,13 @@ public sealed class SettingsStoreTests : IDisposable
 
         var a = Open().Current.For("a");
 
-        Assert.Equal(new DeviceSettings("Auriculares", Pinned: false, LowBatteryThreshold: 15, NotifyWhenCharged: false), a);
+        Assert.Equal(new DeviceSettings("Auriculares", Pinned: false, LowBatteryThreshold: 15, NotifyWhenCharged: true), a);
     }
 
     [Fact]
     public void UnknownDevice_GetsDefaults()
     {
-        Assert.Equal(new DeviceSettings(null, false, 15, false), Open().Current.For("never-seen"));
+        Assert.Equal(new DeviceSettings(null, false, 15, true), Open().Current.For("never-seen"));
     }
 
     [Fact]
@@ -102,14 +102,14 @@ public sealed class SettingsStoreTests : IDisposable
     {
         var store = Open();
         var settings = store.Current
-            .WithDevice("a", new DeviceSettings("Teclado", Pinned: true, LowBatteryThreshold: 30, NotifyWhenCharged: true, Hidden: true))
+            .WithDevice("a", new DeviceSettings("Teclado", Pinned: true, LowBatteryThreshold: 30, NotifyWhenCharged: false, Hidden: true))
             with { TrayIconMode = TrayIconMode.LowestWithPinned };
 
         Assert.True(store.Save(settings));
         var reloaded = Open().Current;
 
         Assert.Equal(TrayIconMode.LowestWithPinned, reloaded.TrayIconMode);
-        Assert.Equal(new DeviceSettings("Teclado", true, 30, true, true), reloaded.For("a"));
+        Assert.Equal(new DeviceSettings("Teclado", true, 30, false, true), reloaded.For("a"));
     }
 
     [Fact]

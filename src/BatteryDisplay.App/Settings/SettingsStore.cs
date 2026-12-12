@@ -181,7 +181,7 @@ public sealed class SettingsStore : ISettingsStore
             DisplayName,
             Pinned ?? false,
             LowBatteryThreshold ?? DeviceSettings.DefaultLowBatteryThreshold,
-            NotifyWhenCharged ?? false,
+            NotifyWhenCharged ?? true,
             Hidden ?? false,
             ChargedThreshold ?? DeviceSettings.DefaultChargedThreshold);
     }

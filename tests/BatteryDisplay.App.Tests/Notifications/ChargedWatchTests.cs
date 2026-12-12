@@ -40,6 +40,14 @@ public sealed class ChargedWatchTests : IDisposable
     }
 
     [Fact]
+    public void UntouchedDevice_NotifiesWhenFull_ByDefault()
+    {
+        _devices.Publish(Device("pad", 100, ChargeState.Full));
+
+        Assert.Equal([("pad", 100)], Shown);
+    }
+
+    [Fact]
     public void ChargingAtTheThreshold_Notifies()
     {
         Read(Threshold, ChargeState.Charging);

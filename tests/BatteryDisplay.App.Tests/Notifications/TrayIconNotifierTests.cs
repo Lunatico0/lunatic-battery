@@ -61,6 +61,21 @@ public class TrayIconNotifierTests
     }
 
     [Fact]
+    public void LogsEveryNotice_ShownOrNot()
+    {
+        var log = new List<string>();
+        var mouse = new FakeNoticeIcon("mouse");
+
+        new TrayIconNotifier(() => [mouse], log.Add).Notify(Alert);
+        mouse.IsShown = false;
+        new TrayIconNotifier(() => [mouse], log.Add).Notify(Alert);
+
+        Assert.Equal(
+            ["shown \"Batería baja\" Razer Cobra: 12% on icon mouse", "not shown \"Batería baja\" Razer Cobra: 12%: no visible tray icon"],
+            log);
+    }
+
+    [Fact]
     public void NoVisibleIcon_ShowsNothing_AndReportsIt()
     {
         var mouse = new FakeNoticeIcon("mouse", isShown: false);

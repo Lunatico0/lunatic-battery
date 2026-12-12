@@ -247,9 +247,9 @@ public class SettingsViewModelTests
     {
         using var vm = Create();
 
-        vm.NotifyWhenCharged = true;
+        vm.NotifyWhenCharged = false;
 
-        Assert.True(Saved("cobra").NotifyWhenCharged);
+        Assert.False(Saved("cobra").NotifyWhenCharged);
     }
 
     [Fact]
@@ -299,7 +299,7 @@ public class SettingsViewModelTests
 
         vm.LowBatteryThreshold = DeviceSettings.DefaultLowBatteryThreshold;
         vm.Pinned = false;
-        vm.NotifyWhenCharged = false;
+        vm.NotifyWhenCharged = true;
         vm.DisplayName = "";
         vm.TrayIconMode = TrayIconMode.PerDevice;
 

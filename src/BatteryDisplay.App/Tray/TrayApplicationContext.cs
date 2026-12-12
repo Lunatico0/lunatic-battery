@@ -88,7 +88,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         _icons = new TrayIconCoordinator(_monitor, settings, _taskbarTheme,
             CreateTrayIcon, PromoteNewIcons);
         // Subscribed after the coordinator, so a notice finds the icons of the same device list already applied.
-        var notifier = new TrayIconNotifier(LiveTrayIcons);
+        var notifier = new TrayIconNotifier(LiveTrayIcons, AppLog.For("notice"));
         _lowBattery = new LowBatteryWatch(_monitor, settings, notifier);
         _charged = new ChargedWatch(_monitor, settings, notifier);
 
